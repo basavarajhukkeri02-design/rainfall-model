@@ -584,6 +584,43 @@ class AgriRainAppTests(unittest.TestCase):
                 if code == "ur":
                     self.assertIn(b'dir="rtl"', page.data)
 
+    @patch("app.load_model", return_value=(fake_bundle(), None))
+    @patch("app.get_weather")
+    def test_ajax_language_selection_is_redirect_free_on_all_pages(self, get_weather, _model):
+        get_weather.return_value = self.weather
+        paths = (
+            "/", "/dashboard", "/history", "/visualizations", "/performance",
+            "/settings", "/about", "/translator",
+        )
+        with self.client.session_transaction() as user_session:
+            csrf = user_session["_csrf_token"]
+
+        for code in app.LANGUAGES:
+            with self.subTest(language=code):
+                response = self.client.post(
+                    "/set-language", json={"language": code},
+                    headers={"X-CSRF-Token": csrf},
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertIsNone(response.headers.get("Location"))
+                self.assertEqual(response.get_json(), {"language": code})
+                for path in paths:
+                    with self.subTest(path=path):
+                        page = self.client.get(path)
+                        self.assertEqual(page.status_code, 200, path)
+                        self.assertIn(f'<html lang="{code}"'.encode(), page.data, path)
+                with self.client.session_transaction() as user_session:
+                    user_session.pop("user_id", None)
+                    user_session.pop("user_email", None)
+                for path in ("/login", "/register"):
+                    with self.subTest(path=path):
+                        page = self.client.get(path)
+                        self.assertEqual(page.status_code, 200, path)
+                        self.assertIn(f'<html lang="{code}"'.encode(), page.data, path)
+                with self.client.session_transaction() as user_session:
+                    user_session["user_id"] = self.user_id
+                    user_session["user_email"] = "owner@example.com"
+
     def test_language_menu_has_mobile_viewport_limits(self):
         css = (app.BASE_DIR / "static" / "css" / "style.css").read_text(encoding="utf-8")
         template = self.client.get("/settings").data

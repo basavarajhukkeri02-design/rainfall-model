@@ -7,7 +7,7 @@
   <title>{% block title %}{{ _('AgriRain | Rainfall insights') }}{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='agrirain-dashboard-v16') }}">
   {% block head_scripts %}{% endblock %}
-  <script defer src="{{ url_for('static', filename='js/script.js', v='agrirain-home-v9') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/script.js', v='agrirain-home-v11') }}"></script>
 </head>
 <body class="{% if session.get('user_id') %}has-sidebar{% endif %}">
   <div class="weather-animation-bg" aria-hidden="true"></div>
@@ -23,7 +23,7 @@
       <a class="sidebar-link{% if request.endpoint == 'home' and not request.args.get('section') %} is-active{% endif %}" href="{{ url_for('home') }}"><span class="nav-icon" aria-hidden="true">▦</span>{{ _('Dashboard') }}</a>
       <a class="sidebar-link{% if request.endpoint == 'home' and request.args.get('section') == 'forecast' %} is-active{% endif %}" href="{{ url_for('home', section='forecast') }}#forecast"><span class="nav-icon" aria-hidden="true">☁</span>{{ _('District Weather') }}</a>
       <a class="sidebar-link{% if request.endpoint == 'home' and request.args.get('section') == 'prediction' %} is-active{% endif %}" href="{{ url_for('home', section='prediction') }}#prediction"><span class="nav-icon" aria-hidden="true">◉</span>{{ _('Rainfall Prediction') }}</a>
-      <a class="sidebar-link{% if request.endpoint == 'history' %} is-active{% endif %}" href="{{ url_for('history') }}"><span class="nav-icon" aria-hidden="true">▤</span>{{ _('Weather Records') }} / History</a>
+      <a class="sidebar-link{% if request.endpoint == 'history' %} is-active{% endif %}" href="{{ url_for('history') }}"><span class="nav-icon" aria-hidden="true">▤</span>{{ _('Weather Records / History') }}</a>
       <a class="sidebar-link{% if request.endpoint == 'visualizations' %} is-active{% endif %}" href="{{ url_for('visualizations') }}"><span class="nav-icon" aria-hidden="true">V</span>{{ _('Data Visualization') }}</a>
       <a class="sidebar-link{% if request.endpoint == 'performance' %} is-active{% endif %}" href="{{ url_for('performance') }}"><span class="nav-icon" aria-hidden="true">M</span>{{ _('Model Performance') }}</a>
       <a class="sidebar-link{% if request.endpoint == 'settings' %} is-active{% endif %}" href="{{ url_for('settings') }}"><span class="nav-icon" aria-hidden="true">⚙</span>{{ _('Settings') }}</a>
@@ -57,7 +57,7 @@
       </div>
       <div class="language-modal-list" role="group" aria-label="{{ _('Available languages') }}">
         {% for code, name in ui_languages.items() %}
-        <form method="post" action="{{ url_for('set_language') }}">
+        <form method="post" action="{{ url_for('set_language') }}" data-language-form>
           <input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><input type="hidden" name="next" value="{{ request.full_path }}">
           <button type="submit" name="language" value="{{ code }}" lang="{{ code }}"{% if code == ui_language %} aria-current="true"{% endif %}>{{ name }}</button>
         </form>

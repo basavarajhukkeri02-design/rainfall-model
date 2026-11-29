@@ -773,10 +773,16 @@ def logout():
 
 @app.post("/set-language")
 def set_language():
-    language = request.form.get("language", "")
-    if language not in LANGUAGES:
+    payload = request.get_json(silent=True) if request.is_json else None
+    if isinstance(payload, dict):
+        language = payload.get("language", "")
+    else:
+        language = request.form.get("language", "")
+    if not isinstance(language, str) or language not in LANGUAGES:
         abort(400)
     session["ui_language"] = language
+    if request.is_json:
+        return jsonify(language=language), 200
     destination = request.form.get("next", "/")
     parsed = urlsplit(destination)
     if not destination.startswith("/") or destination.startswith("//") or parsed.scheme or parsed.netloc:

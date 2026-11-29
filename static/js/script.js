@@ -1,4 +1,42 @@
 document.addEventListener('DOMContentLoaded', () => {
+  (window.__agriRainUiTimers || []).forEach((timer) => window.clearInterval(timer));
+  window.__agriRainUiTimers = [];
+  document.querySelectorAll('[data-language-form]').forEach((form) => {
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const submitter = event.submitter;
+      if (submitter) submitter.disabled = true;
+      try {
+        const formData = new FormData(form);
+        if (submitter?.name) formData.set(submitter.name, submitter.value);
+        const csrfToken = formData.get('_csrf_token');
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': csrfToken,
+          },
+          body: JSON.stringify({ language: formData.get('language') }),
+          credentials: 'same-origin',
+        });
+        if (!response.ok) throw new Error('Language update failed');
+        const currentPageResponse = await fetch(window.location.href, {
+          credentials: 'same-origin',
+          cache: 'no-store',
+        });
+        if (!currentPageResponse.ok) throw new Error('Localized page could not be loaded');
+        const renderedPage = new DOMParser().parseFromString(await currentPageResponse.text(), 'text/html');
+        document.documentElement.lang = renderedPage.documentElement.lang;
+        document.documentElement.dir = renderedPage.documentElement.dir;
+        document.title = renderedPage.title;
+        document.body.replaceWith(renderedPage.body);
+        document.dispatchEvent(new Event('DOMContentLoaded'));
+      } catch (error) {
+        console.error('AgriRain could not change the page language.', error);
+        if (submitter) submitter.disabled = false;
+      }
+    });
+  });
   const uiLanguage = document.documentElement.lang || 'en';
   const languageModal = document.getElementById('language-modal');
   if (languageModal) {
@@ -57,7 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const clock = document.querySelector('[data-local-clock]');
   if (clock) {
     const updateClock = () => { clock.textContent = new Intl.DateTimeFormat(uiLanguage, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(new Date()); };
-    updateClock(); window.setInterval(updateClock, 60_000);
+    updateClock(); window.__agriRainUiTimers.push(window.setInterval(updateClock, 60_000));
   }
   const liveDate = document.querySelector('[data-live-date]');
   const liveClock = document.querySelector('[data-live-clock]');
@@ -72,7 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
         weatherUpdated.textContent = new Intl.DateTimeFormat(uiLanguage, { hour: 'numeric', minute: '2-digit', second: '2-digit' }).format(updatedAt);
       }
     };
-    updateLocalTime(); window.setInterval(updateLocalTime, 1000);
+    updateLocalTime(); window.__agriRainUiTimers.push(window.setInterval(updateLocalTime, 1000));
   }
   const landingWeatherForm = document.querySelector('[data-landing-weather-form]');
   const weatherSubmit = landingWeatherForm?.querySelector('[data-weather-submit]');
@@ -218,7 +256,7 @@ document.addEventListener('DOMContentLoaded', () => {
     button.addEventListener('click', () => {
       const isHidden = input.type === 'password';
       input.type = isHidden ? 'text' : 'password';
-      button.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+      button.setAttribute('aria-label', isHidden ? button.dataset.hideLabel : button.dataset.showLabel);
       button.setAttribute('aria-pressed', String(isHidden));
     });
   });

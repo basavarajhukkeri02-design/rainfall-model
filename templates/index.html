@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block head_scripts %}<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js"></script><script defer src="{{ url_for('static', filename='js/rainfall_analytics.js', v='1') }}"></script>{% endblock %}
+{% block head_scripts %}<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js"></script><script defer src="{{ url_for('static', filename='js/rainfall_analytics.js', v='2') }}"></script>{% endblock %}
 {% macro weather_icon(condition, label, compact=false) -%}
 <span class="weather-icon weather-icon--{{ condition }}{% if compact %} weather-icon--compact{% endif %}" data-weather-icon data-condition="{{ condition }}" role="img" aria-label="{{ label }}">
   <span class="weather-icon__sun-rays" aria-hidden="true"></span><span class="weather-icon__sun" aria-hidden="true"></span>
